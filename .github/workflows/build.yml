@@ -15,9 +15,41 @@ jobs:
         uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Install SDK
+      - name: Install dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: mingw64
+          update: true
+          install: >-
+            git
+            unzip
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-lld
+            mingw-w64-x86_64-cmake
+            mingw-w64-x86_64-ccache
+            mingw-w64-x86_64-glfw
+            mingw-w64-x86_64-file
+            mingw-w64-x86_64-curl-winssl
+            mingw-w64-x86_64-mbedtls
+            mingw-w64-x86_64-freetype
+            mingw-w64-x86_64-dlfcn
+            mingw-w64-x86_64-ninja
+            mingw-w64-x86_64-capstone
+            mingw-w64-x86_64-zlib
+            mingw-w64-x86_64-bzip2
+            mingw-w64-x86_64-xz
+            mingw-w64-x86_64-zstd
+            mingw-w64-x86_64-lz4
+            mingw-w64-x86_64-libssh2-wincng
+            mingw-w64-x86_64-md4c
+      - name: Install ImHex SDK
         id: install_sdk
-        uses: WerWolv/imhex-download-sdk@v1.38.1
+        shell: msys2 {0}
+        run: |
+          wget https://github.com/WerWolv/ImHex/releases/download/v1.38.1/imhex-1.38.1-Windows-Portable-x86_64.zip
+          mkdir -p imhex
+          unzip imhex-1.38.1-Windows-Portable-x86_64.zip -d imhex
+          echo "sdk_path=$(pwd)/imhex/sdk" >> "$GITHUB_OUTPUT"
       - name: Build
         run: |
           mkdir build
