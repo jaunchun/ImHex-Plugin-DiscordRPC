@@ -17,4 +17,8 @@ add_imhex_plugin(
         discord_game_sdk
 )
 
+if (MINGW)
+    target_link_options(discord_rpc PRIVATE -static-libgcc -static-libstdc++)
+endif ()
+
 install(FILES ${CMAKE_DISCORD_GAME_SDK_LIB_PATH} DESTINATION .)
