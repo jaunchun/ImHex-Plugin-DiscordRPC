@@ -28,6 +28,7 @@ jobs:
             mingw-w64-ucrt-x86_64-cmake
             mingw-w64-ucrt-x86_64-ccache
             mingw-w64-ucrt-x86_64-glfw
+            mingw-w64-ucrt-x86_64-llvm
             mingw-w64-ucrt-x86_64-file
             mingw-w64-ucrt-x86_64-curl-winssl
             mingw-w64-ucrt-x86_64-mbedtls
