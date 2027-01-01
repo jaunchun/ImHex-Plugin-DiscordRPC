@@ -63,7 +63,7 @@ namespace {
             if (s_showSelection) {
                 auto selection = ImHexApi::HexEditor::getSelection();
                 if (selection.has_value()) {
-                    details += hex::format("[ 0x{0:04x} - 0x{1:04x} ]\n", selection->getStartAddress(), selection->getEndAddress());
+                    details += fmt::format("[ 0x{0:04x} - 0x{1:04x} ]\n", selection->getStartAddress(), selection->getEndAddress());
                 }
             }
 
@@ -118,10 +118,10 @@ namespace {
     }
 
     void loadSettings() {
-        s_rpcEnabled = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.enabled", false);
-        s_showProvider = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_provider", false);
-        s_showSelection = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_selection", false);
-        s_showTimestamp = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_timestamp", false);
+        s_rpcEnabled = ContentRegistry::Settings::read<bool>("hex.discord_rpc.settings", "hex.discord_rpc.settings.enabled", false);
+        s_showProvider = ContentRegistry::Settings::read<bool>("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_provider", false);
+        s_showSelection = ContentRegistry::Settings::read<bool>("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_selection", false);
+        s_showTimestamp = ContentRegistry::Settings::read<bool>("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_timestamp", false);
     }
 
     void settingsChanged() {
