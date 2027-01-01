@@ -17,4 +17,8 @@ add_imhex_plugin(
         discord_game_sdk
 )
 
+if (WIN32)
+    target_link_libraries(discord_rpc PRIVATE LLVMDemangle)
+endif ()
+
 install(FILES ${CMAKE_DISCORD_GAME_SDK_LIB_PATH} DESTINATION .)
