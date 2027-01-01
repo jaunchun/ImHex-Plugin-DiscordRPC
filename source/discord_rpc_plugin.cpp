@@ -2,9 +2,12 @@
 
 #include <discord.h>
 
-#include <hex/api/imhex_api.hpp>
-#include <hex/api/content_registry.hpp>
-#include <hex/api/event_manager.hpp>
+#include <hex/api/content_registry/settings.hpp>
+#include <hex/api/events/events_gui.hpp>
+#include <hex/api/events/events_interaction.hpp>
+#include <hex/api/events/events_provider.hpp>
+#include <hex/api/imhex_api/hex_editor.hpp>
+#include <hex/api/imhex_api/provider.hpp>
 #include <hex/api/localization_manager.hpp>
 
 #include <hex/helpers/logger.hpp>
@@ -14,7 +17,6 @@
 
 #include <hex/providers/provider.hpp>
 #include <romfs/romfs.hpp>
-#include <nlohmann/json.hpp>
 
 using namespace hex;
 
@@ -109,41 +111,50 @@ namespace {
                     log::error("Failed to clear activity");
             });
         });
-
-        EventManager::subscribe<EventSettingsChanged>([]{
-            s_rpcEnabled = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.enabled", false);
-            s_showProvider = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_provider", false);
-            s_showSelection = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_selection", false);
-            s_showTimestamp = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_timestamp", false);
-
-            updateActivity();
-        });
     }
 
     bool rpcEnabled() {
         return s_rpcEnabled;
     }
 
+    void loadSettings() {
+        s_rpcEnabled = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.enabled", false);
+        s_showProvider = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_provider", false);
+        s_showSelection = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_selection", false);
+        s_showTimestamp = ContentRegistry::Settings::read("hex.discord_rpc.settings", "hex.discord_rpc.settings.show_timestamp", false);
+    }
+
+    void settingsChanged() {
+        loadSettings();
+        updateActivity();
+    }
+
     void registerSettings() {
         ContentRegistry::Settings::setCategoryDescription("hex.discord_rpc.settings", "hex.discord_rpc.settings.desc");
-        ContentRegistry::Settings::add<ContentRegistry::Settings::Widgets::Checkbox>("hex.discord_rpc.settings", "", "hex.discord_rpc.settings.enabled", false);
+        ContentRegistry::Settings::add<ContentRegistry::Settings::Widgets::Checkbox>("hex.discord_rpc.settings", "", "hex.discord_rpc.settings.enabled", false)
+            .setChangedCallback([](auto &) { settingsChanged(); });
         ContentRegistry::Settings::add<ContentRegistry::Settings::Widgets::Checkbox>("hex.discord_rpc.settings", "", "hex.discord_rpc.settings.show_provider", false)
-            .setEnabledCallback(rpcEnabled);
+            .setEnabledCallback(rpcEnabled)
+            .setChangedCallback([](auto &) { settingsChanged(); });
         ContentRegistry::Settings::add<ContentRegistry::Settings::Widgets::Checkbox>("hex.discord_rpc.settings", "", "hex.discord_rpc.settings.show_selection", false)
-            .setEnabledCallback(rpcEnabled);
+            .setEnabledCallback(rpcEnabled)
+            .setChangedCallback([](auto &) { settingsChanged(); });
         ContentRegistry::Settings::add<ContentRegistry::Settings::Widgets::Checkbox>("hex.discord_rpc.settings", "", "hex.discord_rpc.settings.show_timestamp", false)
-            .setEnabledCallback(rpcEnabled);
+            .setEnabledCallback(rpcEnabled)
+            .setChangedCallback([](auto &) { settingsChanged(); });
     }
 
 }
 
 IMHEX_PLUGIN_SETUP("Discord RPC", "WerWolv", "Discord Rich Presence Integration") {
     hex::log::debug("Using romfs: '{}'", romfs::name());
-    for (auto &path : romfs::list("lang"))
-        hex::ContentRegistry::Language::addLocalization(nlohmann::json::parse(romfs::get(path).string()));
+    LocalizationManager::addLanguages(romfs::get("lang/languages.json").string(), [](const std::string &path) {
+        return romfs::get(path).string();
+    });
 
     discord::Core::Create(DiscordClientID, DiscordCreateFlags_Default, &core);
 
     registerEvents();
     registerSettings();
+    loadSettings();
 }
